@@ -32,6 +32,10 @@ public class UserController {
     public String register(@RequestBody User user)
     {
         userRepo.save(user);
+        History h1  = new History();
+        if(user.getRole().equalsIgnoreCase("admin")) h1.setDescription("Admin Self Created: "+user.getName());
+        else h1.setDescription("User Self Created: "+user.getName());
+        historyRepo.save(h1);
         return "Signup Successfull";
     }
 
@@ -68,16 +72,19 @@ public class UserController {
     @PostMapping("/update")
     public String update(@RequestBody UpdateDto obj)
     {
+        History h1 = new History();
         User user = userRepo.findById(obj.getId())
                 .orElseThrow(()->new RuntimeException("Not found"));
         if(obj.getKey().equalsIgnoreCase("name"))
         {
             if(user.getName().equals(obj.getValue())) return "Cannot Be Same";
+            h1.setDescription("User Changed Name From: "+user.getName()+" to "+obj.getValue());
             user.setName(obj.getValue());
         }
         else if(obj.getKey().equalsIgnoreCase("password"))
         {
             if(user.getPassword().equals(obj.getValue())) return "Cannot Be Same";
+            h1.setDescription("User Changed Password : "+user.getName());
             user.setPassword(obj.getValue());
         }
         else if(obj.getKey().equalsIgnoreCase("email"))
@@ -85,6 +92,7 @@ public class UserController {
             if(user.getEmail().equals(obj.getValue())) return "Cannot Be Same";
             User user2 = userRepo.findByEmail(obj.getValue());
             if(user2 != null) return "Email Already Exists";
+            h1.setDescription("User Changed Email From: "+user.getEmail()+" to "+obj.getValue());
             user.setEmail(obj.getValue());
         }
         else
